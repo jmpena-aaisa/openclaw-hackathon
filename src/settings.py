@@ -10,9 +10,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     env: str = "local"
-    gcp_project: str = "aaisa-dev"
-    bucket_name: str = "aaisa-dev-bucket"
-    google_credentials_file: str | None = None
+    app_name: str = "kyc"
     public_env_variable: str | None = None
     secret_env_variable: SecretStr | None = None
 

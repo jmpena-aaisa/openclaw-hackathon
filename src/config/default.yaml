@@ -7,5 +7,5 @@ app:
 storage:
   list_prefix: ""
   datasets:
-    pensions_root: "public/s-pensiones/db"
-    statistics_root: "public/s-pensiones/statistics"
+    sample_input: "data/samples/input"
+    sample_output: "data/samples/output"

@@ -1,97 +1,86 @@
-# GCP Connected Project Template
+# Python Project Template
 
-This repository provides a reusable Python 3.12 template for data, ML, or analytics workloads that integrate with Google Cloud Platform. It follows the guidelines laid out in `AGENTS.md`, delivering a container-first workflow with UV-managed dependencies, Hydra configuration, and structured settings.
+This repository is a reusable Python 3.12+ template for data, ML, analytics, or backend workloads.
+
+It uses:
+- UV for dependency management
+- Hydra for runtime configuration
+- Pydantic Settings for environment variables
+- Docker for reproducible execution
+
+Repository-wide engineering instructions live in [AGENTS.md](AGENTS.md).
 
 ## Project Layout
 
-```
+```bash
 project_root/
-├── credentials/           # Local GCP service-account keys (gitignored)
-├── src/                   # Python package
-│   ├── config/            # Hydra configuration files
-│   ├── connections/       # External integrations (GCP, APIs, DBs)
-│   ├── data/              # Lightweight sample data (never large datasets)
-│   ├── models/            # Domain/data models
+├── src/
+│   ├── config/            # Hydra YAML configuration
+│   │   └── default.yaml
+│   ├── data/              # Lightweight sample/reference data
+│   ├── models/            # Domain and data models
+│   ├── settings.py        # Environment settings (Pydantic)
 │   └── main.py            # Application entrypoint
-├── docker-compose.yml     # Local runtime with credentials volume
-├── Dockerfile             # Production-ready container definition
-├── Makefile               # Common developer tasks
-├── pyproject.toml         # UV + project metadata
-├── uv.lock                # Locked dependency graph
-├── .env.example           # Local environment template
-└── README.md              # This document
+├── .env.example           # Environment variable template
+├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
+├── Makefile
+├── pyproject.toml
+├── uv.lock
+├── AGENTS.md
+└── README.md
 ```
 
 ## Prerequisites
 
-- Python 3.12+ (for UV and local tooling)
-- [UV](https://github.com/astral-sh/uv) (dependency & environment manager)
-- Docker Desktop (or a compatible engine)
-- (Optional) `pipx` if you manage `uv` via `pipx install uv`
+- Python 3.12+
+- [UV](https://github.com/astral-sh/uv)
+- Docker (or compatible engine)
 
-## First-Time Setup
+## Setup
 
-1. **Install dependencies**  
+1. Install dependencies:
    ```bash
    UV_CACHE_DIR=.uv_cache uv sync --python 3.12
    ```
 
-2. **Prepare environment variables**  
-   Copy `.env.example` to `.env` and adjust values to match your project.
+2. Create local env file:
    ```bash
    cp .env.example .env
    ```
-   Required keys:
-   - `ENV`: runtime environment label (`local`, `dev`, etc.).
-   - `GCP_PROJECT`: Google Cloud project ID.
-   - `BUCKET_NAME`: Default Cloud Storage bucket to interact with.
-   - `GOOGLE_APPLICATION_CREDENTIALS`: Path to the service-account key inside the container (default `/app/credentials/service-account.json`).
 
-3. **Add credentials securely**  
-   Place your service-account JSON under `credentials/` (e.g. `credentials/service-account.json`). This directory is gitignored and mounted read-only into the container.
+3. Edit `.env` values for your local environment.
 
-## Running the Application
+## Environment Variables
 
-For local runs the Makefile proxies to Docker Compose, ensuring the credentials volume is mounted:
+Current template variables:
+- `ENV`: runtime environment label (`local`, `dev`, `prod`, etc.)
+- `APP_NAME`: app/service name for logs and runtime context
+- `PUBLIC_ENV_VARIABLE`: non-sensitive config example
+- `SECRET_ENV_VARIABLE`: sensitive config example
+
+## Run
 
 ```bash
 make run
 ```
 
-This builds the image (if needed), runs `python -m src.main`, and lists objects in the configured Cloud Storage bucket beneath the prefix defined in `src/config/default.yaml`.
+Useful commands:
+- `make build`
+- `make lint`
+- `make typecheck`
+- `make test`
 
-Useful additional commands:
+## Development Notes
 
-- `make build` – build the Docker image manually.
-- `make lint` – run `ruff` against `src/`.
-- `make typecheck` – run `mypy` with strict settings.
-- `make test` – execute the pytest suite (when present).
-
-## Development Workflow
-
-- **Dependency management:** Use UV via the provided `pyproject.toml`/`uv.lock`. Add packages with `uv add <pkg>` and remember to commit the updated lock file.
-- **Code style:** Follow PEP 8, leverage `black` for formatting, `ruff` for linting, and `mypy` for static typing (strict mode). The `loguru` logger is the default logging utility.
-- **Configuration:** Use environment variables (loaded via `src/settings.py`) for external context like project IDs and bucket names. Hydra YAMLs in `src/config/` capture internal structure—dataset prefixes, folder layout, feature flags—so behaviour stays deterministic across environments.
-- **Secrets:** Never commit credentials. Store service-account keys under `credentials/` and reference them with `GOOGLE_APPLICATION_CREDENTIALS`.
-- **Data files:** Only commit lightweight reference data. Larger datasets should live in cloud storage or mounted volumes.
-
-## Local Iteration Tips
-
-- Modify code and rerun `make run` to test changes via Docker with the same environment the service expects in production.
-- For quicker inner-loop testing you can run modules directly with `uv run python -m src.main`, provided your local environment exports `GOOGLE_APPLICATION_CREDENTIALS` pointing to the credentials file.
-- Keep `uv sync` up to date after editing dependencies to ensure the lock file represents the current environment.
-
-## Conventions & Standards
-
-- Type everything; no untyped functions.
-- Keep modules small and purposeful: configuration in `config/`, connectors in `connections/`, domain logic in `models/` or new packages as required.
-- Prefer dependency injection or configuration-driven wiring over hardcoding.
-- Update `AGENTS.md` when repository-wide practices evolve so future projects inherit consistent guidance.
+- Keep external integrations out of `main.py`; wire them through dedicated modules when needed.
+- Keep Hydra YAML focused on internal project structure.
+- Keep secrets in `.env` or runtime-managed env vars; never commit secrets.
+- Update both [AGENTS.md](AGENTS.md) and this README when project conventions change.
 
 ## Troubleshooting
 
-- **Missing credentials:** Ensure the JSON file exists under `credentials/` and the `.env` path points to `/app/credentials/<file>.json`.
-- **Authentication errors:** Verify the service account has `storage.objects.list` permission on the target bucket.
-- **UV errors:** If encountering macOS SystemConfiguration issues, downgrade to `uv 0.4.x` via `pipx install 'uv==0.4.*'` or use the latest stable release outside restricted environments.
-
-Happy building!
+- If dependencies drift, run `uv sync --python 3.12` again.
+- If type checks fail, run `make typecheck` and fix strict typing errors before merging.
+- If lint fails, run `make lint` and address violations directly.

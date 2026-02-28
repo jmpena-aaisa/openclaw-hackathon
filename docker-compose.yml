@@ -3,4 +3,4 @@ services:
     build: .
     env_file: .env
     volumes:
-      - ./credentials:/app/credentials:ro
+      - ./src:/app/src
