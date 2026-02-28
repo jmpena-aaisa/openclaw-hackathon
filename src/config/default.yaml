@@ -1,0 +1,11 @@
+defaults:
+  - _self_
+
+app:
+  name: kyc
+
+storage:
+  list_prefix: ""
+  datasets:
+    pensions_root: "public/s-pensiones/db"
+    statistics_root: "public/s-pensiones/statistics"
