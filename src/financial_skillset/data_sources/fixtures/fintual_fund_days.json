@@ -1,0 +1,9 @@
+{
+  "data": [
+    {"attributes": {"date": "2026-02-24", "price": "15234.10"}},
+    {"attributes": {"date": "2026-02-25", "price": "15239.24"}},
+    {"attributes": {"date": "2026-02-26", "price": "15221.19"}},
+    {"attributes": {"date": "2026-02-27", "price": "15275.61"}},
+    {"attributes": {"date": "2026-02-28", "price": "15270.92"}}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "young_professional",
+  "profile": {
+    "age": 28,
+    "monthly_income_clp": 2000000,
+    "monthly_expenses_clp": 1200000,
+    "current_savings_clp": 3000000,
+    "monthly_debt_payments_clp": 200000,
+    "dependents": 0
+  },
+  "goals": [
+    {
+      "name": "retirement",
+      "target_amount_clp": 250000000,
+      "target_years": 30,
+      "priority": 5
+    },
+    {
+      "name": "home_down_payment",
+      "target_amount_clp": 40000000,
+      "target_years": 6,
+      "priority": 4
+    }
+  ]
+}

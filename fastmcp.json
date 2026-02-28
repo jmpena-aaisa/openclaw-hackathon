@@ -1,0 +1,19 @@
+{
+  "$schema": "https://gofastmcp.com/schemas/fastmcp.json/v1.json",
+  "source": {
+    "entrypoint": "src/financial_skillset/interfaces/mcp/server.py:mcp_app"
+  },
+  "environment": {
+    "variables": {
+      "PYTHONPATH": "src",
+      "FINANCIAL_SKILLSET_MCP_TRANSPORT": "streamable-http",
+      "FINANCIAL_SKILLSET_MCP_HOST": "0.0.0.0",
+      "FINANCIAL_SKILLSET_MCP_PORT": "3108",
+      "FINANCIAL_SKILLSET_MCP_PATH": "/mcp",
+      "FINANCIAL_SKILLSET_MCP_STATELESS_HTTP": "true"
+    }
+  },
+  "deployment": {
+    "runtime": "python3.12"
+  }
+}

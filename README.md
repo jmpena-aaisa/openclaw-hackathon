@@ -1,86 +1,119 @@
-# Python Project Template
+# Chilean Financial Skillset Bundle
 
-This repository is a reusable Python 3.12+ template for data, ML, analytics, or backend workloads.
+This repository is reduced to two deliverables:
 
-It uses:
-- UV for dependency management
-- Hydra for runtime configuration
-- Pydantic Settings for environment variables
-- Docker for reproducible execution
+1. A production-ready FastMCP server (`financial_skillset.interfaces.mcp.server`).
+2. An OpenClaw-ready skill package that consumes the MCP server through local bridge scripts.
 
-Repository-wide engineering instructions live in [AGENTS.md](AGENTS.md).
+No UI/demo app is included. Voice scope is out.
 
-## Project Layout
+## Repository Focus
 
-```bash
-project_root/
-├── src/
-│   ├── config/            # Hydra YAML configuration
-│   │   └── default.yaml
-│   ├── data/              # Lightweight sample/reference data
-│   ├── models/            # Domain and data models
-│   ├── settings.py        # Environment settings (Pydantic)
-│   └── main.py            # Application entrypoint
-├── .env.example           # Environment variable template
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
-├── Makefile
-├── pyproject.toml
-├── uv.lock
-├── AGENTS.md
-└── README.md
-```
+- MCP runtime: `src/financial_skillset/interfaces/mcp/`
+- Skill package: `src/financial_skillset/interfaces/openclaw/chilean-financial-planner/`
+- Financial engines: `src/financial_skillset/core/`
+- Data connectors: `src/financial_skillset/data_sources/`
+- Scenarios: `fixtures/scenarios/`
+- Tests: `tests/`
 
-## Prerequisites
+Retained by request:
+- `AI_Asesor_Financiero_Chile.pptx`
+- `output/imagegen/*.png`
 
-- Python 3.12+
-- [UV](https://github.com/astral-sh/uv)
-- Docker (or compatible engine)
+## Tool Contract (v0.2.0)
 
-## Setup
+All MCP tools return the compliance envelope:
+- `financial_skillset_version`
+- `status` (`ok` or `error`)
+- `error` (nullable)
+- `result`
+- `disclosures`
+- `assumptions`
+- `data_freshness`
+- `confidence`
+- `data_fallback_used` (always `false` in live-only mode)
 
-1. Install dependencies:
-   ```bash
-   UV_CACHE_DIR=.uv_cache uv sync --python 3.12
-   ```
-
-2. Create local env file:
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Edit `.env` values for your local environment.
-
-## Environment Variables
-
-Current template variables:
-- `ENV`: runtime environment label (`local`, `dev`, `prod`, etc.)
-- `APP_NAME`: app/service name for logs and runtime context
-- `PUBLIC_ENV_VARIABLE`: non-sensitive config example
-- `SECRET_ENV_VARIABLE`: sensitive config example
-
-## Run
+## Local Setup
 
 ```bash
-make run
+cd /Users/josemanuelpenamendez/Documents/GitHub/openclaw-hackathon
+cp .env.example .env
+uv sync --python 3.12 --extra mcp
 ```
 
-Useful commands:
-- `make build`
-- `make lint`
-- `make typecheck`
-- `make test`
+## Run MCP Server
 
-## Development Notes
+```bash
+make run-mcp
+```
 
-- Keep external integrations out of `main.py`; wire them through dedicated modules when needed.
-- Keep Hydra YAML focused on internal project structure.
-- Keep secrets in `.env` or runtime-managed env vars; never commit secrets.
-- Update both [AGENTS.md](AGENTS.md) and this README when project conventions change.
+Default endpoint:
+- `http://127.0.0.1:3108/mcp`
 
-## Troubleshooting
+## MCP Smoke Check
 
-- If dependencies drift, run `uv sync --python 3.12` again.
-- If type checks fail, run `make typecheck` and fix strict typing errors before merging.
-- If lint fails, run `make lint` and address violations directly.
+In a second terminal:
+
+```bash
+make mcp-smoke SCENARIO=chile_young_professional
+```
+
+## OpenClaw Skill Usage (Bridge Workflow)
+
+Skill folder:
+- `src/financial_skillset/interfaces/openclaw/chilean-financial-planner`
+
+Single tool call via bridge:
+
+```bash
+python src/financial_skillset/interfaces/openclaw/chilean-financial-planner/scripts/mcp_bridge.py \
+  --mcp-url http://127.0.0.1:3108/mcp \
+  --tool risk_profiler \
+  --args-json '{"age":28,"monthly_income_clp":2000000,"monthly_expenses_clp":1200000,"current_savings_clp":3000000,"monthly_debt_payments_clp":200000,"dependents":0,"willingness_score":65,"knowledge_score":55}'
+```
+
+Run full planner flow from scenario fixture:
+
+```bash
+python src/financial_skillset/interfaces/openclaw/chilean-financial-planner/scripts/run_financial_planner_flow.py \
+  --mcp-url http://127.0.0.1:3108/mcp \
+  --scenario chile_young_professional \
+  --output /tmp/chile_young_professional_plan.json
+```
+
+## FastMCP Cloud Readiness
+
+Generate inspect artifact used for deployment discovery:
+
+```bash
+make mcp-inspect
+```
+
+Output:
+- `.fastmcp/start.json`
+
+Cloud deploy process:
+1. Connect this GitHub repository in FastMCP Cloud.
+2. Configure deployment in FastMCP Cloud UI using this repo.
+3. Use FastMCP Cloud GitHub integration to trigger deploys on push.
+
+## Skill Preflight and Publish
+
+```bash
+make skill-check
+make skill-build
+make skill-publish VERSION=0.2.0
+```
+
+Notes:
+- ClawHub CLI v0.7.x has no `build` command.
+- `make skill-build` runs local preflight + inspect + smoke checks.
+- `make skill-publish` uses `npx clawhub@latest publish`.
+
+## Quality Gates
+
+```bash
+make lint
+make typecheck
+make test
+```

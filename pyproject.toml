@@ -1,27 +1,47 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "kyc"
-version = "0.1.0"
-description = "Python project scaffold following AGENTS.md guidelines."
+name = "financial-skillset-bundle"
+version = "0.2.0"
+description = "Bundle-first Chilean financial planning skills for generic AI agents."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.6",
-    "pydantic-settings>=2.0",
-    "hydra-core>=1.3",
-    "loguru>=0.7"
+    "loguru>=0.7",
+    "requests>=2.32",
+    "numpy>=1.26"
 ]
+
+[project.scripts]
+financial-skillset-mcp = "financial_skillset.interfaces.mcp.server:run"
+financial-skillset-scenario-smoke = "financial_skillset.interfaces.mcp.scenario_smoke:main"
 
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "pytest-cov",
+    "types-requests",
     "ruff",
     "mypy",
     "black"
+]
+mcp = [
+    "fastmcp>=0.1.0"
+]
+data = [
+    "pandas>=2.2",
+    "yfinance>=0.2.50",
+    "bcchapi>=0.1.2"
 ]
 
 [tool.uv]
 dev-dependencies = [
     "pytest",
+    "pytest-cov",
+    "types-requests",
     "ruff",
     "mypy",
     "black"
@@ -32,3 +52,28 @@ line-length = 100
 
 [tool.mypy]
 strict = true
+files = ["src/financial_skillset", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["yfinance", "bcchapi", "fastmcp"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["financial_skillset.interfaces.mcp.server"]
+disable_error_code = ["misc", "no-any-return"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+financial_skillset = [
+    "py.typed",
+    "data_sources/fixtures/*.json",
+    "interfaces/mcp/*.json",
+    "interfaces/openclaw/chilean-financial-planner/*.md",
+    "interfaces/openclaw/chilean-financial-planner/scripts/*.py",
+]

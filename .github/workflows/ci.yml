@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality-and-mcp:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync dependencies
+        run: uv sync --python 3.12 --extra mcp --dev
+
+      - name: Lint
+        run: make lint
+
+      - name: Typecheck
+        run: make typecheck
+
+      - name: Test
+        run: make test
+
+      - name: Skill checks
+        run: make skill-check
+
+      - name: Generate FastMCP inspect artifact
+        run: make mcp-inspect
+
+      - name: Upload inspect artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fastmcp-start-json
+          path: .fastmcp/start.json
+          if-no-files-found: error

@@ -2,6 +2,9 @@
 .env.*
 __cache__/
 __pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 *.egg-info/
 *.log
 *.pyc
@@ -14,3 +17,5 @@ __pycache__/
 /data/
 tests/__pycache__/
 venv/
+.fastmcp/
+.uv_cache/

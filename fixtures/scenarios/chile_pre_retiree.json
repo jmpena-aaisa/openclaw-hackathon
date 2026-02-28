@@ -1,0 +1,19 @@
+{
+  "name": "pre_retiree",
+  "profile": {
+    "age": 52,
+    "monthly_income_clp": 3200000,
+    "monthly_expenses_clp": 2200000,
+    "current_savings_clp": 75000000,
+    "monthly_debt_payments_clp": 100000,
+    "dependents": 1
+  },
+  "goals": [
+    {
+      "name": "retirement_bridge",
+      "target_amount_clp": 180000000,
+      "target_years": 13,
+      "priority": 5
+    }
+  ]
+}
